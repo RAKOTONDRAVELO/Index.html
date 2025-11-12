@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>S19 MADA QUIZ — Géo & Histoire</title>
+<meta name="author" content="SYLVAIN SOLOFONIAINA">
+<style>
+:root{
+  --bg1:#06102a; --bg2:#0b254a; --card:#ffffff; --accent:#ffb020; --blue:#0b67ff;
+  --ok:#18c77d; --bad:#ff4d6d; --glass: rgba(255,255,255,0.06);
+  --text-dark:#07203a;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:#fff;-webkit-font-smoothing:antialiased;}
+.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:linear-gradient(180deg,#041229,#07203a 40%, #041229 100%);}
+.orb{position:absolute;border-radius:50%;filter:blur(14px);opacity:.08;animation:float linear infinite;}
+@keyframes float{from{transform:translateY(-10vh) } to{transform:translateY(110vh)}}
+.wrap{max-width:520px;margin:12px auto;padding:14px;position:relative;z-index:2}
+.header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-weight:800}
+.controls{display:flex;gap:8px}
+.btn{border:none;border-radius:12px;padding:10px 12px;font-weight:800;cursor:pointer}
+.primary{background:linear-gradient(90deg,var(--accent),#ffd26b);color:var(--text-dark)}
+.secondary{background:linear-gradient(90deg,#1462ff,#3aa3ff);color:#fff}
+.card{margin-top:14px;background:linear-gradient(180deg,#fff,#f8fbff);color:var(--text-dark);border-radius:14px;padding:16px;box-shadow:0 16px 40px rgba(2,6,23,0.6);position:relative}
+.top-coin{position:absolute;left:50%;top:-22px;transform:translateX(-50%);background:linear-gradient(90deg,var(--accent),#ffd26b);padding:6px 14px;border-radius:12px;font-weight:900;color:var(--text-dark);box-shadow:0 8px 18px rgba(0,0,0,0.25);opacity:0;transition:all .28s}
+.question{font-size:18px;text-align:center;padding:10px 6px;min-height:72px}
+.progress{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:rgba(7,32,58,0.08)}
+.dot.active{background:var(--accent)}
+.answers{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.ans-btn{background:linear-gradient(180deg,#0b67ff,#0a46d6);color:#fff;border:none;padding:12px;border-radius:12px;text-align:left;font-weight:800;font-size:16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:transform .12s,box-shadow .12s}
+.ans-btn:hover{transform:translateY(-3px)}
+.ans-btn .label{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#ffd24f;color:var(--text-dark);font-weight:900}
+.ans-btn.ok{background:linear-gradient(90deg,var(--ok),#6de0a9);color:#063724;box-shadow:0 12px 26px rgba(24,199,125,0.22)}
+.ans-btn.bad{background:linear-gradient(90deg,var(--bad),#ff7f8b);color:#3a0712;box-shadow:0 12px 26px rgba(255,77,109,0.18)}
+.footer-icons{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.icon{width:52px;height:52px;border-radius:50%;background:linear-gradient(180deg,#ffffff22,#ffffff11);display:flex;align-items:center;justify-content:center;border:3px solid rgba(255,255,255,0.06);box-shadow:0 8px 18px rgba(0,0,0,0.35);font-size:20px}
+.modal{position:fixed;left:0;top:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);z-index:1300}
+.modal .box{background:#fff;color:var(--text-dark);padding:18px;border-radius:12px;max-width:400px;width:92%;text-align:center;box-shadow:0 20px 40px rgba(2,6,23,0.5)}
+.confetti{pointer-events:none;position:fixed;left:0;top:0;width:100%;height:100%;z-index:1200}
+.confetti-piece{position:absolute;width:8px;height:12px;opacity:0.95;animation:confettiFall linear infinite}
+@keyframes confettiFall{0%{transform:translateY(-10vh) rotate(0)}100%{transform:translateY(110vh) rotate(360deg)}}
+.controls-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.select{padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,0.06)}
+.small{font-size:13px;color:#6b7280}
+@media(max-width:520px){ .wrap{padding:10px} .question{font-size:16px} .brand{font-size:14px} }
+</style>
+</head>
+<body>
+<div class="bg" id="bg"></div>
+<div id="orbs"></div>
+
+<div class="wrap">
+  <div class="header">
+    <div class="brand">S19 MADA QUIZ — Géo &amp; Histoire</div>
+    <div class="controls">
+      <div class="small">Auteur: SYLVAIN SOLOFONIAINA · (C) 2025</div>
+    </div>
+  </div>
+
+  <div class="controls-row" style="margin-top:12px">
+    <select id="categorySelect" class="select">
+      <option value="mixed">Mixte (Géo + Histoire)</option>
+      <option value="geographie">Géographie</option>
+      <option value="histoire">Histoire</option>
+    </select>
+    <select id="modeSelect" class="select">
+      <option value="nouveau">Mode Nouveau (15)</option>
+      <option value="classique">Mode Classique</option>
+    </select>
+    <button id="startBtn" class="btn primary">Démarrer</button>
+    <button id="stopBtn" class="btn secondary">Arrêter</button>
+  </div>
+
+  <div class="card" id="gameCard" style="display:none;margin-top:12px">
+    <div class="top-coin" id="topCoin">+500 Ar</div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="small">Joueur: <strong id="playerName">S19 Player</strong></div>
+      <div style="text-align:right">
+        <div class="small">Argent</div>
+        <div style="font-weight:900;font-size:18px" id="moneyDisplay">500 Ar</div>
+      </div>
+    </div>
+
+    <div class="question" id="questionText">Choisissez 'Démarrer' pour lancer le quiz.</div>
+    <div class="progress" id="progressDots"></div>
+    <div class="answers" id="answersBox"></div>
+  </div>
+
+  <div class="footer-icons" style="margin-top:18px">
+    <div class="icon">🧭</div>
+    <div class="icon">🏛️</div>
+    <div class="icon">📚</div>
+    <div class="icon">⚙️</div>
+  </div>
+</div>
+
+<div class="confetti" id="confetti"></div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <h3 id="modalTitle">Partie terminée</h3>
+    <p id="modalMsg">Vous avez obtenu <strong id="modalMoney">0 Ar</strong></p>
+    <p class="small" id="modalStats"></p>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:12px">
+      <button id="replayBtn" class="btn primary">Rejouer</button>
+      <button id="menuBtn" class="btn secondary">Menu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- background orbs ----------
+(function createOrbs(){
+  const colors = ['#1e3c72','#3aa3ff','#ffd24f','#6de0a9','#ff6b6b'];
+  const orbs = document.getElementById('orbs');
+  for(let i=0;i<10;i++){
+    const d = document.createElement('div');
+    d.className='orb';
+    const size = 60 + Math.random()*200;
+    d.style.width = size + 'px';
+    d.style.height = size + 'px';
+    d.style.left = (Math.random()*120 - 10) + '%';
+    d.style.top = (Math.random()*80 - 20) + '%';
+    d.style.background = colors[i%colors.length];
+    d.style.animationDuration = (14 + Math.random()*16) + 's';
+    d.style.opacity = 0.04 + Math.random()*0.09;
+    orbs.appendChild(d);
+  }
+})();
+
+// ---------- question banks (>=40 each) ----------
+const geoQuestions = [
+{q:"Quel est le plus grand océan du monde ?", a:["Atlantique","Pacifique","Indien","Arctique"], c:1},
+{q:"Quelle est la capitale de la France ?", a:["Paris","Lyon","Marseille","Nice"], c:0},
+{q:"Quel pays a la plus grande population ?", a:["Inde","Chine","USA","Indonésie"], c:1},
+{q:"Quel fleuve traverse Paris ?", a:["La Seine","La Loire","Le Rhône","Le Rhin"], c:0},
+{q:"Quelle est la plus grande île du monde ?", a:["Madagascar","Groenland","Borneo","Sumatra"], c:1},
+{q:"Quel est le plus haut sommet du monde ?", a:["K2","Everest","Kangchenjunga","Lhotse"], c:1},
+{q:"Dans quel pays se trouve la ville de Lima ?", a:["Colombie","Pérou","Chili","Bolivie"], c:1},
+{q:"Quelle est la capitale de l'Australie ?", a:["Sydney","Melbourne","Canberra","Perth"], c:2},
+{q:"Quel désert est le plus vaste ?", a:["Sahara","Gobi","Kalahari","Atacama"], c:0},
+{q:"Quel est le pays le plus grand par superficie ?", a:["Chine","USA","Russie","Canada"], c:2},
+{q:"Dans quel pays se situe la rivière Amazon ?", a:["Brésil","Pérou","Colombie","Toutes ces réponses"], c:3},
+{q:"Quel pays est traversé par le tropique du Cancer ?", a:["Égypte","France","Suède","Norvège"], c:0},
+{q:"Quelle mer borde Madagascar à l'est ?", a:["Mer Rouge","Mer Méditerranée","Océan Indien","Mer d'Andaman"], c:2},
+{q:"Quelle est la capitale du Japon ?", a:["Osaka","Kyoto","Tokyo","Nagasaki"], c:2},
+{q:"Quel pays a Tokyo pour capitale ?", a:["Corée","Japon","Chine","Vietnam"], c:1},
+{q:"Quelle est la capitale de l'Italie ?", a:["Venise","Rome","Milan","Naples"], c:1},
+{q:"Quel pays possède la chaîne des Andes ?", a:["Brésil","Argentine","Chili","Colombie"], c:2},
+{q:"Quel pays est connu pour ses fjords ?", a:["Suède","Norvège","Finlande","Danemark"], c:1},
+{q:"Quelle est la capitale de la Russie ?", a:["Saint-Pétersbourg","Moscou","Novossibirsk","Kazan"], c:1},
+{q:"Quelle rivière est la plus longue d'Afrique ?", a:["Nil","Congo","Niger","Zambèze"], c:0},
+{q:"Quel est le plus grand lac d'eau douce au monde ?", a:["Lac Supérieur","Lac Victoria","Lac Tanganyika","Lac Baïkal"], c:0},
+{q:"Quelle ville est surnommée 'La Grosse Pomme' ?", a:["Chicago","Los Angeles","New York","Boston"], c:2},
+{q:"Quel pays a le plus d'îles ?", a:["Indonésie","Philippines","Canada","Norvège"], c:0},
+{q:"Quelle ville est la capitale de l'Égypte ?", a:["Le Caire","Alexandrie","Gizeh","Louxor"], c:0},
+{q:"Quel est le point le plus bas sur terre ?", a:["Mer Morte","Lac Assal","Death Valley","Mer Méditerranée"], c:0},
+{q:"Quelle est la monnaie officielle du Royaume-Uni ?", a:["Euro","Livre sterling","Dollar","Couronne"], c:1},
+{q:"Quelle chaîne de montagnes sépare la France et l'Espagne ?", a:["Alpes","Pyrénées","Apennins","Massif central"], c:1},
+{q:"Quelle est la capitale du Canada ?", a:["Toronto","Ottawa","Vancouver","Montréal"], c:1},
+{q:"Où se situe la ville de Marrakech ?", a:["Algérie","Maroc","Tunisie","Libye"], c:1},
+{q:"Quel est le plus grand désert froid ?", a:["Antarctique","Sahara","Gobi","Patagonie"], c:0},
+{q:"Quel détroit sépare l'Europe de l'Asie à Istanbul ?", a:["Dardanelles","Bosporus","Suez","Panama"], c:1},
+{q:"Quelle région est appelée 'Le pays du soleil levant' ?", a:["Chine","Japon","Inde","Thaïlande"], c:1},
+{q:"Quelle est la capitale de l'Allemagne ?", a:["Munich","Berlin","Francfort","Hambourg"], c:1},
+{q:"Quel est le plus grand pays d'Afrique ?", a:["Algérie","Soudan","Libye","Tchad"], c:0},
+{q:"Quelle est la capitale de l'Inde ?", a:["Mumbai","Delhi","Bangalore","Chennai"], c:1},
+{q:"Quel île est la plus proche de l'Antarctique ?", a:["Nouvelle-Zélande","Tasmanie","Îles Kerguelen","Îles Falkland"], c:2},
+{q:"Quel pays est célèbre pour la tour de Pise ?", a:["Espagne","Italie","Grèce","Portugal"], c:1},
+{q:"Quel est le principal canal qui relie l'Atlantique au Pacifique ?", a:["Canal de Suez","Canal de Panama","Détroit de Bering","Canal de Kiel"], c:1},
+{q:"Quelle est la capitale de la Turquie ?", a:["Istanbul","Ankara","Izmir","Antalya"], c:1},
+{q:"Quel est le plus haut volcan actif du monde ?", a:["Ojos del Salado","Etna","Kilimandjaro","Popocatépetl"], c:0},
+{q:"Quel pays est traversé par le Tropique du Capricorne ?", a:["Australie","Maroc","Canada","Irlande"], c:0},
+{q:"Quelle ville est la capitale culturelle de la Corée du Sud ?", a:["Séoul","Busan","Incheon","Daegu"], c:0}
+];
+
+const historyQuestions = [
+{q:"En quelle année la Révolution française a-t-elle commencé ?", a:["1789","1776","1804","1799"], c:0},
+{q:"Qui était le premier empereur de Rome ?", a:["Jules César","Auguste","Néron","Caligula"], c:1},
+{q:"Quel roi français a été guillotiné en 1793 ?", a:["Louis XIII","Louis XIV","Louis XVI","Louis XVII"], c:2},
+{q:"Qui a découvert l'Amérique en 1492 ?", a:["Vasco de Gama","Christophe Colomb","Magellan","Cabot"], c:1},
+{q:"Quel empire ancien construisit les pyramides ?", a:["Empire romain","Empire grec","Égypte ancienne","Empire aztèque"], c:2},
+{q:"Quel événement a déclenché la Première Guerre mondiale ?", a:["Invasion de la Pologne","Assassinat de François-Ferdinand","Révolution russe","Crise des Balkans"], c:1},
+{q:"Qui était Napoléon Bonaparte ?", a:["Un poète","Un général et empereur","Un scientifique","Un navigateur"], c:1},
+{q:"Quand a eu lieu la Seconde Guerre mondiale ?", a:["1914-1918","1939-1945","1945-1950","1929-1933"], c:1},
+{q:"Quel mur a symbolisé la Guerre froide en Europe ?", a:["Le mur d'Hadrien","Le mur de Berlin","Le mur d'Adriano","Le mur de Londres"], c:1},
+{q:"Qui a été le premier président des États-Unis ?", a:["Abraham Lincoln","George Washington","Thomas Jefferson","John Adams"], c:1},
+{q:"Quel explorateur a fait le tour du monde en premier ?", a:["Magellan","Colomb","Vespucci","Cook"], c:0},
+{q:"Quelle civilisation a créé Machu Picchu ?", a:["Les Mayas","Les Aztèques","Les Incas","Les Olmèques"], c:2},
+{q:"En quelle année l'ONU a-t-elle été créée ? ", a:["1919","1945","1950","1939"], c:1},
+{q:"Qui a écrit 'Les Misérables' ?", a:["Victor Hugo","Balzac","Zola","Flaubert"], c:0},
+{q:"Quel peuple a fondé la ville de Rome selon la légende ?", a:["Les Grecs","Les Romains","Les Romulus et Rémus","Les Étrusques"], c:2},
+{q:"Quel roi anglais avait six épouses ?", a:["Henri VIII","Édouard VI","George V","Richard III"], c:0},
+{q:"Qui a inventé l'imprimerie moderne (à caractères mobiles) ?", a:["Erasme","Gutenberg","Da Vinci","Galilée"], c:1},
+{q:"Quelle révolution a mené à l'indépendance des États-Unis ?", a:["Révolution américaine","Révolution française","Révolution russe","Révolution mexicaine"], c:0},
+{q:"Quel traité a mis fin à la Première Guerre mondiale ?", a:["Traité de Paris","Traité de Versailles","Traité de Rome","Traité de Tordesillas"], c:1},
+{q:"Qui était Cléopâtre ?", a:["Reine d'Afrique du Nord","Reine d'Égypte","Reine de Grèce","Reine de Rome"], c:1},
+{q:"Quelle est la date de la prise de la Bastille ?", a:["14 juillet 1789","4 juillet 1776","1er mai 1790","21 juin 1791"], c:0},
+{q:"Qui a dirigé l'Union soviétique après Lénine ?", a:["Staline","Khrushchev","Brejnev","Trotsky"], c:0},
+{q:"Quel explorateur portugais a atteint l'Inde par la mer ?", a:["Vasco de Gama","Magellan","Colomb","Cook"], c:0},
+{q:"Quel empire a conquis Constantinople en 1453 ?", a:["Empire romain","Empire ottoman","Empire byzantin","Empire perse"], c:1},
+{q:"Qui fut le premier homme sur la Lune ?", a:["Buzz Aldrin","Yuri Gagarin","Neil Armstrong","Michael Collins"], c:2},
+{q:"Quel est le nom du mur bâti par les Romains en Grande-Bretagne ?", a:["Mur d'Hadrien","Mur de Rome","Mur de Bretagne","Mur de Londres"], c:0},
+{q:"Quel peuple était connu pour ses pyramides en Méso-Amérique ?", a:["Maya","Chinois","Égyptiens","Romains"], c:0},
+{q:"Quelle bataille a marqué la fin de Napoléon ?", a:["Waterloo","Marengo","Austerlitz","Trafalgar"], c:0},
+{q:"Qui était responsable de la politique de l'apartheid en Afrique du Sud ?", a:["Nelson Mandela","F.W. de Klerk","Parti national","Bashir"], c:2},
+{q:"Quel est le nom du célèbre code de lois de la Babylonie ?", a:["Code de Hammurabi","Code Justinien","Code Napoléon","Code d'Ur"], c:0},
+{q:"Quel était l'alphabet utilisé par les anciens Grecs ?", a:["Cyrillique","Latin","Grec ancien","Phénicien"], c:2},
+{q:"Quel navigateur a contourné l'Afrique pour atteindre l'Inde ?", a:["Magellan","Vasco de Gama","Colomb","Da Gama"], c:1},
+{q:"Quelle ville était la capitale de l'Empire aztèque ?", a:["Tenochtitlan","Cuzco","Machu Picchu","Tikal"], c:0},
+{q:"Quel document a limité les pouvoirs du roi d'Angleterre en 1215 ?", a:["Bill of Rights","Magna Carta","Habeas Corpus","Déclaration des Droits"], c:1},
+{q:"Qui a dirigé la France après la Seconde Guerre mondiale en 1944 ?", a:["Napoléon","De Gaulle","Mitterrand","Louis-Philippe"], c:1},
+{q:"Quelle civilisation a inventé les ziggourats ?", a:["Babyloniens","Chinois","Romains","Grecs"], c:0},
+{q:"Qui a fondé la dynastie des Ming en Chine ?", a:["Zhu Yuanzhang","Kublai Khan","Qin Shi Huang","Sun Yat-sen"], c:0},
+{q:"Quel pays a été divisé par un mur de 1961 à 1989 ?", a:["République tchèque","Allemagne","Pologne","Yougoslavie"], c:1},
+{q:"Qui a mené la révolution bolchévique en Russie ?", a:["Lénine","Staline","Trotsky","Kerensky"], c:0},
+{q:"Quel empire a construit la Grande Muraille ?", a:["Empire Qin","Empire Han","Empire Tang","Empire Ming"], c:0}
+];
+
+// ---- state ----
+let category = 'mixed';
+let mode = 'nouveau';
+let money = 500;
+let lives = 1;
+let totalQuestions = 15;
+let questions = [];
+let currentIndex = 0;
+let inRound = false;
+
+// ---- DOM refs ----
+const categorySelect = document.getElementById('categorySelect');
+const modeSelect = document.getElementById('modeSelect');
+const startBtn = document.getElementById('startBtn');
+const stopBtn = document.getElementById('stopBtn');
+const gameCard = document.getElementById('gameCard');
+const questionText = document.getElementById('questionText');
+const answersBox = document.getElementById('answersBox');
+const progressDots = document.getElementById('progressDots');
+const moneyDisplay = document.getElementById('moneyDisplay');
+const topCoin = document.getElementById('topCoin');
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modalTitle');
+const modalMsg = document.getElementById('modalMsg');
+const modalMoney = document.getElementById('modalMoney');
+const replayBtn = document.getElementById('replayBtn');
+const menuBtn = document.getElementById('menuBtn');
+const confettiEl = document.getElementById('confetti');
+
+// ---- audio ----
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function ensureAudio(){ if(!audioCtx){ audioCtx = new AudioCtx(); } }
+function playTone(freq, dur=0.12, type='sine', gain=0.12){
+  ensureAudio();
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type; o.frequency.value = freq; g.gain.value = gain;
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime + dur);
+}
+function playClick(){ playTone(880,0.06,'sine',0.06); }
+function playGood(){ playTone(880,0.12,'sine',0.16); playTone(1100,0.08,'triangle',0.08); }
+function playBad(){ playTone(220,0.18,'sawtooth',0.18); playTone(160,0.12,'sine',0.08); }
+
+// ---- confetti ----
+function spawnConfetti(n=28){
+  confettiEl.innerHTML='';
+  const colors = ['#ffd24f','#ff6b6b','#6de0a9','#3aa3ff','#ff9f43'];
+  for(let i=0;i<n;i++){
+    const el = document.createElement('div');
+    el.className='confetti-piece';
+    el.style.background = colors[i%colors.length];
+    el.style.left = (Math.random()*100)+'%';
+    el.style.top = (-10 - Math.random()*5) + 'vh';
+    el.style.width = (6 + Math.random()*12)+'px';
+    el.style.height = (8 + Math.random()*18)+'px';
+    el.style.animationDuration = (2 + Math.random()*2)+'s';
+    el.style.animationDelay = Math.random()*0.2 + 's';
+    confettiEl.appendChild(el);
+  }
+  setTimeout(()=> confettiEl.innerHTML='', 2800);
+}
+
+// ---- helpers ----
+function formatMoney(n){ return n.toLocaleString('fr-FR'); }
+function updateUI(){ moneyDisplay.textContent = formatMoney(money) + ' Ar'; }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]] } return a; }
+
+function prepareQuestions(){
+  category = categorySelect.value;
+  mode = modeSelect.value;
+  if(category === 'geographie') questions = shuffle(geoQuestions.slice());
+  else if(category === 'histoire') questions = shuffle(historyQuestions.slice());
+  else questions = shuffle(geoQuestions.concat(historyQuestions).slice());
+  if(mode === 'nouveau') questions = questions.slice(0, totalQuestions);
+  currentIndex = 0;
+  renderProgress();
+}
+
+function renderProgress(){
+  progressDots.innerHTML='';
+  const total = (mode==='nouveau')? totalQuestions : Math.min(questions.length, 15);
+  for(let i=0;i<total;i++){
+    const d = document.createElement('div'); d.className='dot';
+    if(i < currentIndex) d.classList.add('active');
+    progressDots.appendChild(d);
+  }
+}
+
+function showQuestion(){
+  if(mode==='nouveau' && currentIndex >= totalQuestions){ finishRound(true); return; }
+  inRound = true;
+  const q = questions[currentIndex];
+  questionText.textContent = q.q;
+  answersBox.innerHTML = '';
+  q.a.forEach((txt,i)=>{
+    const b = document.createElement('button');
+    b.className = 'ans-btn';
+    b.innerHTML = `<div class="label">${String.fromCharCode(65+i)}</div><div style="flex:1">${txt}</div>`;
+    b.addEventListener('click', ()=> selectAnswer(b,i));
+    answersBox.appendChild(b);
+  });
+  gameCard.style.display = 'block';
+  topCoin.style.opacity = 0;
+}
+
+function animateTopCoin(text, pos){
+  topCoin.textContent = text;
+  topCoin.style.background = pos? 'linear-gradient(90deg,#18c77d,#6de0a9)' : 'linear-gradient(90deg,#ff6b6b,#ffb0b0)';
+  topCoin.style.opacity = 1;
+  topCoin.style.transform = 'translateX(-50%) translateY(-6px) scale(1.02)';
+  setTimeout(()=>{ topCoin.style.opacity = 0; topCoin.style.transform = 'translateX(-50%) translateY(0) scale(1)'; }, 700);
+}
+
+function selectAnswer(btn, idx){
+  if(!inRound) return;
+  inRound = false;
+  playClick();
+  const q = questions[currentIndex];
+  const right = q.c;
+  Array.from(answersBox.children).forEach(x=>x.disabled=true);
+  if(idx === right){
+    btn.classList.add('ok'); playGood(); money += 500; animateTopCoin('+500 Ar', true); spawnConfetti(20);
+  } else {
+    btn.classList.add('bad'); playBad();
+    const correctBtn = answersBox.children[right]; if(correctBtn) correctBtn.classList.add('ok');
+    money = Math.max(0, money - 200); animateTopCoin('-200 Ar', false);
+    if(mode === 'classique'){ updateUI(); setTimeout(()=> finishRound(false), 700); return;
+    }
+  }
+  updateUI();
+  currentIndex++;
+  setTimeout(()=> showQuestion(), 800);
+}
+
+function finishRound(victory){
+  modal.style.display = 'flex';
+  modalTitle.textContent = victory? 'Bravo !' : 'Partie terminée';
+  modalMoney.textContent = formatMoney(money) + ' Ar';
+  modalMsg.textContent = victory? 'Vous avez terminé le mode Nouveau.' : 'Vous avez perdu en mode Classique.';
+  playGood();
+}
+
+replayBtn.addEventListener('click', ()=>{ modal.style.display='none'; startGame(); });
+menuBtn.addEventListener('click', ()=>{ modal.style.display='none'; stopGame(); });
+
+function stopGame(){ gameCard.style.display='none'; inRound=false; }
+function startGame(){ money = 500; updateUI(); prepareQuestions(); showQuestion(); }
+
+startBtn.addEventListener('click', ()=> startGame() );
+stopBtn.addEventListener('click', ()=> stopGame() );
+
+updateUI();
+shuffle(geoQuestions);
+shuffle(historyQuestions);
+
+// allow audio on first touch
+document.addEventListener('touchstart', function init(){ ensureAudio(); document.removeEventListener('touchstart', init); }, {passive:true});
+</script>
+</body>
+</html>
